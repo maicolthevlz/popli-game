@@ -1,0 +1,357 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>POPLI — Evolution 0.2</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🫧</text></svg>">
+<meta name="theme-color" content="#f3ead6">
+<link rel="stylesheet" href="style.css">
+</head>
+<body data-screen="home">
+<canvas id="cv" tabindex="-1" role="img" aria-label="Arena Popli. Flechas mueven el cursor, Enter toca, Espacio inicia y termina un trazo en Evolution."></canvas>
+
+<!-- HUD de partida -->
+<div id="hud" hidden>
+  <div class="hud-l">
+    <div id="hScore" class="num">0</div>
+    <div class="mult"><span id="hMult">×1.0</span><div class="bar"><i id="hMultBar"></i></div></div>
+    <div id="hCombo" class="combo"></div>
+    <div id="hGhost" class="ghost"></div>
+  </div>
+  <div class="hud-c">
+    <div id="hTarget" class="target" role="status"></div>
+    <div id="hRuleBar" class="rulebar"><i></i></div>
+  </div>
+  <div class="hud-r">
+    <div class="row"><div id="hLives"></div><div id="hTime" class="num sm">0:00</div><button id="btnPause" class="icon-btn" aria-label="Pausa (Esc)"><svg viewBox="0 0 24 24" width="18" height="18"><rect x="6" y="5" width="4" height="14" rx="1.5" fill="currentColor"/><rect x="14" y="5" width="4" height="14" rx="1.5" fill="currentColor"/></svg></button></div>
+    <div id="hGold" class="gold"></div>
+    <div id="hPower" class="gold power"></div>
+    <div id="hGoal" class="goal"></div>
+    <div id="hEvolution" class="evo-meter" hidden><span id="hEnergy"></span><div class="energy-track"><i id="hEnergyBar"></i></div></div>
+  </div>
+  <div id="evoStatus" hidden><div class="evo-instruction" id="evoInstruction" role="status"></div><div id="evoShift" role="status"></div><div id="evoBoss"></div></div>
+  <div id="banner"></div>
+  <div id="countdown"></div>
+  <div id="replayBadge" hidden><span>REPETICIÓN</span><button id="btnReplaySpeed" class="btn sm">1×</button><button id="btnReplayExit" class="btn sm">Salir</button></div>
+</div>
+
+<main id="ui">
+
+  <!-- Inicio -->
+  <section class="screen active" id="home">
+    <div class="home-col">
+      <h1 class="logo" aria-label="POPLI">P<span class="logo-orbit">O</span>PLI<span class="logo-period">.</span></h1>
+      <p class="eyebrow studio"><i></i> Voran Studio <span>· lámina 002</span></p>
+      <div class="home-kicker">Evolution <span></span> edición 0.2</div>
+      <p class="tagline">Conecta la materia. Domina el caos.</p>
+      <div class="home-actions">
+        <button class="btn primary xl launch" id="homeEvolution"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 4l13 8-13 8z" fill="currentColor"/></svg><span>ENTRAR A LA ARENA<small>El Leviatán · 120 segundos</small></span></button>
+        <button class="btn story-btn" data-go="story"><span>Modo historia</span><small id="hStory">30 láminas con estrellas</small></button>
+        <div class="home-pair"><button class="btn" data-go="modes">Explorar modos <span aria-hidden="true">↗</span></button><button class="btn" data-go="sandbox" id="homeSandbox">Modo libre <small>Física, gravedad y calma</small></button></div>
+        <div class="home-pair"><button class="btn" id="homeDaily">Desafío diario <small id="hDaily"></small></button><button class="btn" data-go="odyssey" id="homeOdyssey">Odyssey <small>Expedición con mejoras</small></button></div>
+        <div class="home-row">
+          <button class="btn ghost" data-go="profile"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M3 19V8m5 11V4m5 15v-7m5 7V6m4 13H2" fill="none" stroke="currentColor" stroke-width="2"/></svg><span>Perfil</span></button>
+          <button class="btn ghost" data-go="collection"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="m12 2 9 5v10l-9 5-9-5V7zM3 7l9 5 9-5M12 12v10" fill="none" stroke="currentColor" stroke-width="2"/></svg><span>Materiales</span></button>
+          <button class="btn ghost" data-go="shop"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><circle cx="12" cy="12" r="8.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 7v10M9.5 9.5h4a1.5 1.5 0 0 1 0 3h-3a1.5 1.5 0 0 0 0 3h4" fill="none" stroke="currentColor" stroke-width="1.8"/></svg><span>Tienda</span></button>
+          <button class="btn ghost" data-go="settings"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16" stroke="currentColor" stroke-width="2"/><circle cx="9" cy="6" r="3" fill="currentColor"/><circle cx="16" cy="12" r="3" fill="currentColor"/><circle cx="7" cy="18" r="3" fill="currentColor"/></svg><span>Ajustes</span></button>
+        </div>
+      </div>
+    </div>
+    <aside class="home-side"><div class="reactor-label"><span>Tirada nº 002</span><span class="live">Tinta sobre papel</span></div>
+      <div class="reactor print" aria-hidden="true"><svg viewBox="0 0 440 440">
+        <defs>
+          <pattern id="dotsR" width="9" height="9" patternUnits="userSpaceOnUse" patternTransform="rotate(15)"><circle cx="4.5" cy="4.5" r="2.4" fill="#f0414f"/></pattern>
+          <pattern id="dotsB" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(-30)"><circle cx="4" cy="4" r="1.9" fill="#1f6fd1"/></pattern>
+          <pattern id="dotsI" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><circle cx="3.5" cy="3.5" r="1.3" fill="#221d33"/></pattern>
+        </defs>
+        <g class="print-plates" style="mix-blend-mode:multiply">
+          <circle cx="300" cy="120" r="96" fill="url(#dotsB)"/>
+          <circle cx="132" cy="318" r="104" fill="url(#dotsR)"/>
+          <circle cx="226" cy="214" r="128" fill="#ffd21a"/>
+          <circle cx="160" cy="150" r="74" fill="#f0414f" opacity=".92"/>
+          <circle cx="298" cy="292" r="66" fill="#1f6fd1" opacity=".9"/>
+          <circle cx="324" cy="186" r="34" fill="#12a66b" opacity=".92"/>
+          <circle cx="110" cy="236" r="26" fill="#8a5cc8" opacity=".92"/>
+        </g>
+        <g fill="none" stroke="#221d33" stroke-width="5" stroke-linecap="round">
+          <circle cx="232" cy="208" r="128"/>
+          <circle cx="166" cy="144" r="74"/>
+          <circle cx="304" cy="286" r="66"/>
+          <circle cx="330" cy="180" r="34"/>
+          <circle cx="116" cy="230" r="26"/>
+        </g>
+        <g fill="#f3ead6"><ellipse cx="140" cy="118" rx="20" ry="12" transform="rotate(-30 140 118)"/><circle cx="282" cy="268" r="9"/><circle cx="320" cy="172" r="6"/></g>
+        <circle cx="232" cy="208" r="128" fill="url(#dotsI)" opacity=".35" clip-path="inset(55% 0 0 0)"/>
+        <g class="print-drops" fill="#f0414f"><circle cx="58" cy="118" r="9"/><circle cx="82" cy="92" r="5"/><circle cx="392" cy="368" r="7"/><circle cx="410" cy="342" r="4"/></g>
+        <g stroke="#221d33" stroke-width="2" fill="none"><circle cx="30" cy="30" r="11"/><path d="M14 30h32M30 14v32"/><circle cx="410" cy="410" r="11"/><path d="M394 410h32M410 394v32"/></g>
+      </svg></div>
+      <div class="reactor-label"><span>Fusión · trazo · sobrecarga</span><span>6 tintas</span></div>
+      <aside class="me panel">
+      <div class="me-top"><b id="hName">JUGADOR</b><span id="hLevel">NIV 1</span></div>
+      <div class="xp"><i id="hXp"></i></div>
+      <div class="me-sub"><span id="hDiv"></span><span id="hXpTxt"></span></div>
+      <div class="me-sub coins-line"><span class="coin-ico" aria-hidden="true"></span><b id="hCoins">0</b><span>monedas</span></div>
+    </aside></aside>
+    <p class="hint">Popli · impreso en tu dispositivo · juego local</p>
+  </section>
+
+  <!-- Modos -->
+  <section class="screen" id="modes">
+    <header class="top"><button class="btn ghost sm" data-go="home">← Inicio</button><h2>Elige modo</h2><span class="top-pair"><button class="btn ghost sm" data-go="duel">Duelo local</button><button class="btn ghost sm" data-go="challenge">Retos</button></span></header>
+    <div id="modeGrid" class="mode-grid"></div>
+  </section>
+
+  <!-- Historia: mapa de capítulos y láminas -->
+  <section class="screen" id="story">
+    <header class="top"><button class="btn ghost sm" data-go="home">← Inicio</button><h2>Historia</h2><button class="btn ghost sm coin-chip" data-go="shop"><span class="coin-ico" aria-hidden="true"></span><b id="sCoins">0</b></button></header>
+    <p class="lead story-lead" id="sLead"></p>
+    <div id="storyMap" class="story-map"></div>
+  </section>
+
+  <!-- Historia: ficha del nivel -->
+  <section class="screen" id="level">
+    <header class="top"><button class="btn ghost sm" data-go="story">← Historia</button><h2 id="lvTitle">Nivel</h2><button class="btn ghost sm coin-chip" data-go="shop"><span class="coin-ico" aria-hidden="true"></span><b id="lvCoins">0</b></button></header>
+    <div class="panel narrow level-card">
+      <p class="eyebrow" id="lvChapter"></p>
+      <p class="lv-tip" id="lvTip"></p>
+      <ul class="lv-news" id="lvNews" hidden></ul>
+      <div class="lv-goals" id="lvGoals"></div>
+      <p class="dim" id="lvBest"></p>
+      <div class="lv-assist" id="lvAssist" hidden></div>
+      <h3>Potenciadores</h3>
+      <p class="dim small">Se gastan al empezar. Cómpralos en la tienda con tus monedas.</p>
+      <div class="boosts" id="lvBoosts"></div>
+      <button id="lvPlay" class="btn primary xl">Jugar</button>
+    </div>
+  </section>
+
+  <!-- Odyssey: expedición de 6 rondas y un jefe, con mejoras entre rondas -->
+  <section class="screen" id="odyssey">
+    <header class="top"><button class="btn ghost sm" data-go="home">← Inicio</button><h2>Odyssey</h2><span class="coin-chip static"><span class="coin-ico" aria-hidden="true"></span><b id="odCoins">0</b></span></header>
+    <div class="panel narrow level-card od-card" id="odBody"></div>
+  </section>
+
+  <!-- Duelo local: dos personas, un teléfono, por turnos -->
+  <section class="screen" id="duel">
+    <header class="top"><button class="btn ghost sm" data-go="modes">← Modos</button><h2>Duelo local</h2><span></span></header>
+    <div class="panel narrow level-card du-card" id="duBody"></div>
+  </section>
+
+  <!-- Historia: portada de capítulo (una vez, al empezar su primera lámina) -->
+  <section class="screen" id="chapter">
+    <header class="top"><button class="btn ghost sm" data-go="level">← Lámina</button><h2>Historia</h2><span></span></header>
+    <div class="panel narrow ch-intro" id="chIntro"></div>
+  </section>
+
+  <!-- Tienda -->
+  <section class="screen" id="shop">
+    <header class="top"><button class="btn ghost sm" data-go="home">← Inicio</button><h2>Tienda</h2><span class="coin-chip static"><span class="coin-ico" aria-hidden="true"></span><b id="shCoins">0</b></span></header>
+    <div class="shop" id="shopBody"></div>
+    <p class="dim note shop-note">Las monedas se ganan jugando: en la historia (primera vez, estrellas nuevas, capítulos y monedas que recoges) y en los demás modos (1 cada 2 500 puntos). No se compran con dinero real.</p>
+  </section>
+
+  <!-- Entrenamiento -->
+  <!-- Modo libre: sandbox físico. Sin puntos, sin monedas, sin conexión. -->
+  <section class="screen" id="sandbox" aria-label="Modo libre">
+    <div class="sb-top">
+      <button class="btn ghost sm" id="sbExit">← Salir</button>
+      <div class="sb-grav" aria-live="polite"><span id="sbCompass" class="sb-compass" aria-hidden="true"><i></i></span><span id="sbStatus">Gravedad normal</span></div>
+      <button class="btn ghost sm" id="sbOpen" aria-controls="sbPanel" aria-expanded="false">Ajustes</button>
+    </div>
+    <p id="sbPreview" class="sb-preview" hidden></p>
+    <div class="sb-bottom">
+      <div id="sbTools" class="sb-tools" role="group" aria-label="Herramienta">
+        <button class="btn sm" data-tool="hand" aria-pressed="true" title="Tocar revienta · arrastrar mueve y lanza · dos dedos aplastan">Mano</button>
+        <button class="btn sm" data-tool="magnet" aria-pressed="false" title="Mantén el dedo para atraer">Imán</button>
+        <button class="btn sm" data-tool="repel" aria-pressed="false" title="Mantén el dedo para apartar">Repeler</button>
+        <button class="btn sm" data-tool="crush" aria-pressed="false" title="Mantén el dedo sobre una bolita para aplastarla (sin dos dedos)">Aplastar</button>
+      </div>
+      <div class="sb-actions"><button class="btn sm" id="sbCalib" hidden>Calibrar</button><button class="btn sm" id="sbAdd">+ 6 bolitas</button></div>
+    </div>
+    <aside id="sbPanel" class="sb-panel" aria-hidden="true" aria-label="Ajustes del modo libre">
+      <header><h3>Modo libre</h3><button class="btn ghost sm" id="sbClose">Cerrar</button></header>
+      <h4>Gravedad</h4>
+      <label class="row"><span>Origen</span><select data-s="gravityMode"><option value="tilt">Inclinar el teléfono</option><option value="down">Normal (hacia abajo)</option><option value="manual">Dirección manual</option><option value="zero">Gravedad cero</option></select></label>
+      <div class="sb-presets"><button class="btn sm" data-preset="1">Normal</button><button class="btn sm" data-preset="0.35">Reducida</button><button class="btn sm" data-preset="zero">Cero</button></div>
+      <label class="row"><span>Intensidad</span><input type="range" data-s="strength" min="0" max="2" step="0.05"><output></output></label>
+      <div class="sb-tilt">
+        <label class="row"><span>Sensibilidad</span><input type="range" data-s="sensitivity" min="0.3" max="2.5" step="0.05"><output></output></label>
+        <label class="row"><span>Zona muerta</span><input type="range" data-s="deadzone" min="0" max="0.25" step="0.01"><output></output></label>
+        <label class="row"><span>Invertir ejes</span><input type="checkbox" data-s="invert"></label>
+        <label class="row sb-qa"><span>Simular inclinación (QA, flechas del teclado)</span><input type="checkbox" id="sbSim"></label>
+      </div>
+      <div class="sb-manual"><span>Dirección manual</span><div id="sbDial" class="sb-dial" tabindex="0" role="slider" aria-label="Dirección de la gravedad" aria-valuemin="0" aria-valuemax="359"><i></i></div></div>
+      <h4>Espacio</h4>
+      <label class="row"><span>Bolitas</span><input type="range" data-s="count" min="4" max="40" step="1"><output></output></label>
+      <label class="row"><span>Velocidad</span><input type="range" data-s="speed" min="0.5" max="1.5" step="0.05"><output></output></label>
+      <label class="row"><span>Rebote</span><input type="range" data-s="bounce" min="0.4" max="1.3" step="0.05"><output></output></label>
+      <label class="row"><span>Material</span><select data-s="material"><option value="equipped">El equipado</option><option value="mixed">Mezcla de los desbloqueados</option></select></label>
+      <label class="row"><span>Reponer bolitas</span><input type="checkbox" data-s="refill"></label>
+      <h4>Interacciones</h4>
+      <label class="row"><span>Fusión (mismo color)</span><input type="checkbox" data-s="fusion"></label>
+      <label class="row"><span>Reacciones en cadena</span><input type="checkbox" data-s="chains"></label>
+      <label class="row"><span>Interacciones entre materiales</span><input type="checkbox" data-s="elements"></label>
+      <label class="row"><span>Ambiente musical</span><select id="sbMood"></select></label>
+      <div class="sb-presets"><button class="btn sm" id="sbClear">Limpiar</button><button class="btn sm" id="sbReset">Reiniciar espacio</button><button class="btn sm" id="sbDefaults">Restaurar valores</button></div>
+      <p class="sb-note">Sin puntos, monedas ni progreso. La gravedad por inclinación usa el acelerómetro del teléfono y se apaga al salir.</p>
+    </aside>
+  </section>
+
+  <section class="screen" id="training">
+    <header class="top"><button class="btn ghost sm" data-go="modes">← Modos</button><h2>Taller</h2><span></span></header>
+    <div class="panel narrow tr-card"><p class="lead">Configura, prueba y guarda tus retos. Comparte su código y otra persona jugará exactamente el mismo. No da monedas ni puntúa en rankings.</p>
+      <h3>Mis retos</h3><div id="trSaved"></div>
+      <div class="tr-head"><h3 id="trFormTitle">Nuevo reto</h3><button class="btn ghost sm" id="trNew">Empezar de cero</button></div>
+      <label class="row tr-name"><span>Nombre</span><input id="trName" type="text" maxlength="32" autocomplete="off" placeholder="Mi reto"></label>
+      <div id="trForm"></div>
+      <p id="trCheck" class="tr-check small" aria-live="polite"></p>
+      <div class="tr-actions"><button id="trStart" class="btn primary xl">Probar</button><button id="trSave" class="btn">Guardar</button></div></div>
+  </section>
+
+  <!-- Pausa -->
+  <section class="screen" id="pause">
+    <div class="panel narrow center"><p class="eyebrow">PAUSA</p><h2>Respira</h2>
+      <p id="rotate" class="rotate-hint" role="status">Gira el teléfono en horizontal para jugar: la arena es panorámica.</p>
+      <button id="pResume" class="btn primary xl">Continuar</button>
+      <button id="pRestart" class="btn">Reiniciar <span class="kbd">(R)</span></button>
+      <button id="pFinish" class="btn">Terminar y ver resultados</button>
+      <button id="pQuit" class="btn ghost">Salir al menú</button>
+    </div>
+  </section>
+
+  <!-- Resultados -->
+  <section class="screen" id="results">
+    <div class="panel wide">
+      <header class="res-head"><div class="grade" id="rGrade" data-g="A">A</div>
+        <div><p class="eyebrow" id="rMode"></p><h2 id="rScore" class="bignum">0</h2><p id="rSub" class="sub"></p></div></header>
+      <div id="rStory"></div>
+      <div id="rChips" class="chips"></div>
+      <div class="grid2">
+        <article class="card"><h3>Tiempo de reacción</h3><div id="cHist"></div></article>
+        <article class="card"><h3>Errores por color</h3><div id="cColor"></div></article>
+        <article class="card"><h3>Rendimiento por tipo</h3><div id="cType"></div></article>
+        <article class="card"><h3>Mapa de calor <small>toca una zona</small></h3><div id="cHeat"></div></article>
+      </div>
+      <div id="rEvolution" hidden></div><div id="rUnlocks" class="unlocks"></div>
+      <footer class="actions"><button id="rNext" class="btn primary" hidden>Siguiente lámina</button><button id="rAgain" class="btn primary">Jugar otra vez</button><button id="rMap" class="btn" hidden>Mapa</button><button id="rReplay" class="btn">Ver repetición</button><button id="rExport" class="btn">Exportar replay</button><button id="rChallenge" class="btn">Retar a alguien</button><button id="rMenu" class="btn ghost">Menú</button></footer>
+    </div>
+  </section>
+
+  <!-- Retos y repeticiones -->
+  <section class="screen" id="challenge">
+    <header class="top"><button class="btn ghost sm" data-go="modes">← Modos</button><h2>Retos</h2><span></span></header>
+    <div class="panel narrow set">
+      <div id="chMine" hidden>
+        <h3>Tu reto</h3>
+        <p id="chMineTxt" class="dim"></p>
+        <label class="row"><span>Código</span><input id="chMineCode" type="text" readonly spellcheck="false"></label>
+        <div class="set-actions"><button id="chCopy" class="btn primary">Copiar código</button><button id="chShare" class="btn">Compartir</button></div>
+      </div>
+      <h3>Aceptar un reto</h3>
+      <label class="row"><span>Código</span><input id="chCode" type="text" maxlength="64" placeholder="PPL1-…" autocomplete="off" autocapitalize="characters" spellcheck="false"></label>
+      <p id="chInfo" class="dim" role="status" aria-live="polite"></p>
+      <div class="set-actions"><button id="chPlay" class="btn primary" disabled>Jugar el reto</button></div>
+      <h3>Ver una repetición</h3>
+      <p class="dim">Abre un archivo .json exportado desde Resultados. Se reproduce con sus propias reglas y se comprueba que la puntuación coincide.</p>
+      <div class="set-actions"><button id="chImport" class="btn">Abrir repetición</button><input id="chFile" type="file" accept=".json,application/json" hidden></div>
+      <p class="dim">Los retos se comparan en este dispositivo: el código no demuestra la puntuación y no es un ranking verificado. La repetición sí permite comprobarla.</p>
+    </div>
+  </section>
+
+  <!-- Perfil / Huella -->
+  <section class="screen" id="profile">
+    <header class="top"><button class="btn ghost sm" data-go="home">← Inicio</button><h2>Huella de reflejos</h2><span></span></header>
+    <div class="panel wide">
+      <div class="prof-head"><div><b id="pName" class="pname">JUGADOR</b><p id="pLevel" class="eyebrow"></p><p id="pSeason" class="dim"></p></div>
+        <div class="xpbox"><div class="xp big"><i id="pXp"></i></div><span id="pXpTxt" class="dim"></span></div></div>
+      <div id="pRecs" class="chips"></div>
+      <article class="card full"><div class="card-head"><h3>Evolución</h3><select id="pMode" aria-label="Filtrar por modo"></select></div><div id="pMetrics" class="seg"></div><div id="pLine"></div></article>
+      <article class="card full dna"><div class="card-head"><h3>Tu estilo de juego</h3><small class="dim">Calculado con tus partidas guardadas en este teléfono</small></div><div id="pDna"></div></article>
+      <div class="grid2">
+        <article class="card"><h3>Mapa de calor acumulado</h3><div id="pHeat"></div></article>
+        <article class="card"><h3>Comparar últimas partidas</h3><div id="pCmp"></div></article>
+        <article class="card"><h3>Errores por color</h3><div id="pColor"></div></article>
+        <article class="card"><h3>Rendimiento por tipo</h3><div id="pType"></div></article>
+      </div>
+      <article class="card full"><h3>Misiones de hoy</h3><div id="pMis" class="mis-list"></div></article>
+      <article class="card full"><h3>Mejores marcas</h3><div id="pBests" class="chips"></div></article>
+      <article class="card full"><h3>Logros</h3><div id="pAch" class="ach-grid"></div></article>
+      <p class="dim note">Estas estadísticas describen tu rendimiento dentro del juego. No son un diagnóstico médico ni cognitivo. Los rankings globales y las temporadas competitivas necesitan un servidor; aquí se muestra tu liga local.</p>
+    </div>
+  </section>
+
+  <!-- Colección -->
+  <section class="screen" id="collection">
+    <header class="top"><button class="btn ghost sm" data-go="home">← Inicio</button><h2>Colección de materiales</h2><span></span></header>
+    <div class="coll">
+      <div class="stage-label"><canvas id="materialStage" width="420" height="320" aria-label="Vista del material seleccionado"></canvas><h3 id="matName"></h3><p id="matDesc" class="dim"></p><button id="materialImpact" class="btn primary">Probar impacto</button></div>
+      <div class="panel mat-panel"><div id="matGrid" class="mat-grid"></div><div id="fusionCodex"></div><p class="dim note">Los materiales son solo cosméticos: no dan ventaja en ninguna partida.</p></div>
+    </div>
+  </section>
+
+  <!-- Ajustes -->
+  <section class="screen" id="settings">
+    <header class="top"><button class="btn ghost sm" data-go="home">← Inicio</button><h2>Ajustes</h2><span></span></header>
+    <div class="panel narrow set">
+      <h3>Nombre</h3><label class="row"><span>Jugador</span><input id="nameIn" type="text" maxlength="14" placeholder="JUGADOR" autocomplete="off"></label>
+      <h3>Sonido</h3>
+      <label class="row"><span>Efectos</span><input type="checkbox" data-k="sound"></label>
+      <label class="row"><span>Música ambiente</span><input type="checkbox" data-k="music"></label>
+      <label class="row"><span>Volumen de efectos</span><input type="range" data-k="volume" min="0" max="1" step="0.05"><output></output></label>
+      <label class="row"><span>Ambiente musical</span><select data-k="musicMood" id="setMood"></select></label>
+      <label class="row"><span>Volumen de música</span><input type="range" data-k="musicVolume" min="0" max="1" step="0.05"><output></output></label>
+      <label class="row"><span>Vibración háptica</span><input type="checkbox" data-k="haptic"></label>
+      <label class="row"><span>Intensidad de vibración <small>(duración de los pulsos)</small></span><select data-k="hapticLevel"><option value="0">Suave</option><option value="1">Normal</option><option value="2">Fuerte</option></select></label>
+      <h3>Imagen</h3>
+      <label class="row"><span>Partículas</span><select data-k="particles"><option value="0">Bajas</option><option value="1">Medias</option><option value="2">Altas</option></select></label>
+      <label class="row"><span>Movimiento y sacudidas</span><input type="checkbox" data-k="motion"></label>
+      <label class="row"><span>Explosiones con variantes sorpresa</span><input type="checkbox" data-k="specialPops"></label>
+      <label class="row"><span>Mostrar FPS</span><input type="checkbox" data-k="fps"></label>
+      <h3>Accesibilidad</h3><label class="row"><span>Destellos de pantalla</span><input type="checkbox" data-k="flashes"></label>
+      <label class="row"><span>Modo daltónico (paleta segura + símbolos)</span><input type="checkbox" data-k="colorblind"></label>
+      <h3>Prototipo</h3>
+      <label class="row"><span>Desbloquear todos los materiales</span><input type="checkbox" data-k="unlockAll"></label>
+      <div class="set-actions"><button id="setTutorial" class="btn">Ver tutorial</button><button id="setReset" class="btn danger">Borrar progreso y datos</button></div>
+    </div>
+  </section>
+
+  <!-- Tutorial -->
+  <div id="onboard" role="dialog" aria-modal="true" aria-label="Tutorial de Popli"><div class="ob-card panel"><div id="obBody" aria-live="polite"></div><div class="ob-foot"><div id="obDots"></div><button id="obSkip" class="btn ghost sm">Saltar</button><button id="obNext" class="btn primary">Siguiente</button></div></div></div>
+</main>
+
+<div id="storageWarning" role="status" hidden></div>
+<div id="toast" role="status" aria-live="polite"></div>
+<div id="tip"></div>
+<div id="fps"></div>
+
+<script src="js/errors.js"></script>
+<script src="js/core.js"></script>
+<script src="js/feel.js"></script>
+<script src="js/nav.js"></script>
+<script src="js/challenge.js"></script>
+<script src="js/creator.js"></script>
+<script src="js/duel.js"></script>
+<script src="js/dna.js"></script>
+<script src="js/story.js"></script>
+<script src="js/evolution-legacy.js"></script>
+<script src="js/evolution.js"></script>
+<script src="js/boss.js"></script>
+<script src="js/odyssey.js"></script>
+<script src="js/sim.js"></script>
+<script src="js/materials.js"></script>
+<script src="js/fx.js"></script>
+<script src="js/audio.js"></script>
+<script src="js/ui.js"></script>
+<script src="js/story-ui.js"></script>
+<script src="js/odyssey-ui.js"></script>
+<script src="js/creator-ui.js"></script>
+<script src="js/duel-ui.js"></script>
+<script src="js/tilt.js"></script>
+<script src="js/sandbox.js"></script>
+<script src="js/sandbox-ui.js"></script>
+<script src="js/evolution-render.js"></script>
+<script src="js/main.js"></script>
+<script>document.getElementById('homeDaily').addEventListener('click',function(){P.app.start('daily');});</script>
+</body>
+</html>
