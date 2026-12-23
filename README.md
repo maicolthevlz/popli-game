@@ -4,7 +4,7 @@ Juego arcade para web y Android: revientas bolitas del color que pide la ronda y
 Está escrito en **JavaScript sin frameworks ni dependencias en tiempo de ejecución**, dibujado en
 Canvas 2D y con todo el sonido sintetizado en el navegador.
 
-**[Descargar el APK beta](../../releases/latest)** · Funciona sin internet.
+**[Descargar el APK beta](../../releases)** · Funciona sin internet.
 
 ![Partida contra el jefe Solaris](docs/screenshots/partida.png)
 
